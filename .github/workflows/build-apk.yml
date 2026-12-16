@@ -1,50 +1,39 @@
-name: Build APK X-ray
+name: Build X-ray APK
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-22.04
     steps:
-      - name: Ambil kode
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Siapkan Java
-        uses: actions/setup-java@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          distribution: temurin
-          java-version: 17
+          python-version: '3.10'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip \
+            autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
+            libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+
+      - name: Install Buildozer
+        run: |
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.33
 
       - name: Build APK
-        run: |
-          shopt -s nullglob
-          for z in *.zip; do unzip -oq "$z"; done
-
-          G=$(find . -name gradlew -type f | head -n 1)
-          if [ -z "$G" ]; then
-            echo "gradlew tidak ditemukan. Isi repo:"
-            find . -maxdepth 3 -not -path './.git*'
-            exit 1
-          fi
-
-          cd "$(dirname "$G")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Ganti nama APK
-        run: |
-          APK=$(find . -path '*/outputs/apk/debug/*.apk' | head -n 1)
-          cp "$APK" X-ray.apk
+        run: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: X-ray
-          path: X-ray.apk
+          name: X-ray-apk
+          path: bin/*.apk
