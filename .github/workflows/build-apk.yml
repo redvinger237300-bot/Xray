@@ -21,15 +21,27 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
 
       - name: Build APK
         run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -oq "$z"; done
+
+          G=$(find . -name gradlew -type f | head -n 1)
+          if [ -z "$G" ]; then
+            echo "gradlew tidak ditemukan. Isi repo:"
+            find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
+
+          cd "$(dirname "$G")"
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Ganti nama APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk X-ray.apk
+        run: |
+          APK=$(find . -path '*/outputs/apk/debug/*.apk' | head -n 1)
+          cp "$APK" X-ray.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
