@@ -1,0 +1,5 @@
+{
+  "jwtSecret": "crass_project_super_secret_key_2024_x9z",
+  "devMasterKey": "CRASS_DEV_MASTER_2024",
+  "apiVersion": "v1"
+}
