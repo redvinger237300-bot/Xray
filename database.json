@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": "dev-001",
+      "username": "sultan",
+      "password": "$2a$10$placeholder_will_be_hashed_on_first_start",
+      "role": "dev",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "senderLimit": 999,
+      "senderUsed": 0,
+      "senderResetDate": null,
+      "isActive": true
+    }
+  ],
+  "senders": [],
+  "logs": [],
+  "config": {
+    "appName": "Crass Project",
+    "version": "1.0.0",
+    "maintenanceMode": false
+  }
+}
