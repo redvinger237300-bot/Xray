@@ -1,0 +1,54 @@
+name: Build X-ray APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Cari folder proyek Flutter
+        id: find
+        run: |
+          PUBSPEC=$(find . -name pubspec.yaml -not -path "*/.*" -not -path "*/build/*" | head -n 1)
+          if [ -z "$PUBSPEC" ]; then
+            echo "pubspec.yaml tidak ditemukan. Isi repo:"
+            ls -R | head -50
+            exit 1
+          fi
+          echo "dir=$(dirname "$PUBSPEC")" >> "$GITHUB_OUTPUT"
+
+      - name: Install Dependencies
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: flutter pub get
+
+      - name: Build Release APK
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: flutter build apk --release
+
+      - name: Rename APK
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: cp build/app/outputs/flutter-apk/app-release.apk X-ray.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: X-ray
+          path: ${{ steps.find.outputs.dir }}/X-ray.apk
